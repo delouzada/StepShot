@@ -1,0 +1,8 @@
+pyautogui
+pynput
+pillow
+requests
+websocket-client
+psutil
+pywin32
+pyinstaller
