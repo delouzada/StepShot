@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{page_title}}</title>
+  <style>
+{{base_css}}
+  </style>
+</head>
+<body>
+  {{hero_section_html}}
+
+  <main class="report">
+    <section class="panel section">
+      <div class="section-head">
+        <div>
+          <h2>{{template_summary_title}}</h2>
+          <p class="section-copy">{{template_summary_copy}}</p>
+        </div>
+      </div>
+      <div class="summary-grid">
+        {{summary_cards_html}}
+      </div>
+    </section>
+
+    <section class="panel section">
+      <div class="section-head">
+        <div>
+          <h2>Dados principais</h2>
+          <p class="section-copy">Resumo rapido da sessao para leitura humana.</p>
+        </div>
+      </div>
+      <div class="detail-grid">
+        <section class="detail-block">
+          <h4>Contexto</h4>
+          <dl class="kv-list">
+            <div class="kv-row"><dt>Produto</dt><dd>{{product}}</dd></div>
+            <div class="kv-row"><dt>Solicitacao</dt><dd>{{request_id}}</dd></div>
+            <div class="kv-row"><dt>Ambiente</dt><dd>{{environment}}</dd></div>
+            <div class="kv-row"><dt>Responsavel</dt><dd>{{responsible}}</dd></div>
+          </dl>
+        </section>
+        <section class="detail-block">
+          <h4>Execucao</h4>
+          <dl class="kv-list">
+            <div class="kv-row"><dt>Resultado</dt><dd>{{result_label}}</dd></div>
+            <div class="kv-row"><dt>Passos</dt><dd>{{steps_count}}</dd></div>
+            <div class="kv-row"><dt>Inicio</dt><dd>{{started_label}}</dd></div>
+            <div class="kv-row"><dt>Duracao</dt><dd>{{duration_label}}</dd></div>
+          </dl>
+        </section>
+      </div>
+    </section>
+
+    {{details_section_html}}
+  </main>
+</body>
+</html>

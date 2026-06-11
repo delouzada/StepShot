@@ -79,13 +79,15 @@ class Step:
 
 @dataclass
 class ReportMetadata:
-    title: str = "Relatório de Passos"
+    title: str = "Relatorio de Passos"
+    template_key: str = "default"
     product: str | None = None
     request_id: str | None = None
     environment: str | None = None
     operation: str | None = None
     responsible: str | None = None
     initial_notes: str | None = None
+    extra_fields: dict[str, str] = field(default_factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)

@@ -10,6 +10,8 @@ class ManifestService:
     def save(self, session: RecordingSession, profile: dict, storage: EvidenceStorage) -> str:
         manifest = {
             "title": session.metadata.title,
+            "report_template_key": session.metadata.template_key,
+            "report_extra_fields": session.metadata.extra_fields,
             "capture_profile_key": session.capture_profile_key,
             "capture_profile_label": session.capture_profile_label,
             "started_at": session.started_at,

@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{page_title}}</title>
+  <style>
+{{base_css}}
+  </style>
+</head>
+<body>
+  {{hero_section_html}}
+
+  <main class="report">
+    <section class="panel section">
+      <div class="section-head">
+        <div>
+          <h2>Painel tecnico</h2>
+          <p class="section-copy">Modelo voltado para execucoes com navegador, console e rede.</p>
+        </div>
+        <span class="badge {{result_badge_class}}">{{result_label}}</span>
+      </div>
+      <div class="summary-grid">
+        {{summary_cards_html}}
+      </div>
+      <div class="detail-grid">
+        <section class="detail-block">
+          <h4>Captura</h4>
+          <dl class="kv-list">
+            <div class="kv-row"><dt>Perfil</dt><dd>{{capture_profile_label}}</dd></div>
+            <div class="kv-row"><dt>Flags</dt><dd>{{profile_enabled}}</dd></div>
+            <div class="kv-row"><dt>Timeline</dt><dd>{{steps_count}} passos</dd></div>
+          </dl>
+        </section>
+        <section class="detail-block">
+          <h4>Sinais tecnicos</h4>
+          <dl class="kv-list">
+            <div class="kv-row"><dt>Network</dt><dd>{{network_count}}</dd></div>
+            <div class="kv-row"><dt>Console</dt><dd>{{console_totals}}</dd></div>
+            <div class="kv-row"><dt>Template</dt><dd>{{template_label}}</dd></div>
+          </dl>
+        </section>
+      </div>
+    </section>
+
+    {{timeline_section_html}}
+    {{details_section_html}}
+  </main>
+</body>
+</html>

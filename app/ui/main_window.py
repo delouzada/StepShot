@@ -11,6 +11,7 @@ from PIL import ImageGrab
 from app.core.paths import bundled_path, user_documents_root
 from app.core.app_controller import ApplicationController
 from app.core.models import RecordingSession, ReportMetadata
+from app.report.report_template_catalog import ReportTemplateCatalog
 from app.core.settings import UiPreferencesService
 from app.ui.config_panel import ConfigPanel
 from app.ui.help_window import HelpWindow
@@ -262,6 +263,8 @@ class MainWindow:
         self._apply_app_icon()
         self.style = ttk.Style()
         self.controller = ApplicationController()
+        self.report_template_catalog = ReportTemplateCatalog()
+        self.template_hint_path = self.report_template_catalog.ensure_example_template()
         self.ui_preferences = UiPreferencesService()
         self.profile_map = dict(self.controller.settings_service.list_profiles())
         self.profile_labels = {key: label for key, label in self.profile_map.items()}
@@ -289,6 +292,7 @@ class MainWindow:
         self.monitor_label_to_id = {item["label"]: item["id"] for item in self.monitor_options}
         self.monitor_var = tk.StringVar(value=self.monitor_options[0]["label"])
         self.metadata_vars = {
+            "template_key": tk.StringVar(value="default"),
             "title": tk.StringVar(value="Relatório de Passos"),
             "product": tk.StringVar(),
             "request_id": tk.StringVar(),
@@ -297,6 +301,10 @@ class MainWindow:
             "responsible": tk.StringVar(),
             "initial_notes": tk.StringVar(),
         }
+        self.template_labels = {key: label for key, label in self.report_template_catalog.list_templates()}
+        self.template_labels_reverse = {label: key for key, label in self.template_labels.items()}
+        self.template_var = tk.StringVar(value=self.template_labels.get("default", "default"))
+        self.extra_metadata_values: dict[str, str] = {}
         self._last_steps_version = -1
         self._step_iid_to_number: dict[str, int] = {}
         self._configure_styles()
@@ -637,9 +645,14 @@ class MainWindow:
         self._set_status(f"Área '{label}' ainda não foi implementada.")
 
     def _current_metadata(self) -> ReportMetadata:
-        return ReportMetadata(**{key: variable.get() or None for key, variable in self.metadata_vars.items()})
+        return ReportMetadata(
+            **{key: variable.get() or None for key, variable in self.metadata_vars.items()},
+            extra_fields=dict(self.extra_metadata_values),
+        )
 
     def _apply_metadata(self, metadata: ReportMetadata) -> None:
+        self.template_var.set(self.template_labels.get(metadata.template_key or "default", self.template_var.get()))
+        self.metadata_vars["template_key"].set(metadata.template_key or "default")
         self.metadata_vars["title"].set(metadata.title or "Relatório de Passos")
         self.metadata_vars["product"].set(metadata.product or "")
         self.metadata_vars["request_id"].set(metadata.request_id or "")
@@ -647,11 +660,17 @@ class MainWindow:
         self.metadata_vars["operation"].set(metadata.operation or "")
         self.metadata_vars["responsible"].set(metadata.responsible or "")
         self.metadata_vars["initial_notes"].set(metadata.initial_notes or "")
+        self.extra_metadata_values = dict(metadata.extra_fields)
 
     def select_output_dir(self) -> None:
         selected = filedialog.askdirectory(initialdir=self.output_dir_var.get())
         if selected:
             self.output_dir_var.set(selected)
+
+    def on_template_changed(self) -> None:
+        selected_key = self.template_labels_reverse.get(self.template_var.get(), "default")
+        self.metadata_vars["template_key"].set(selected_key)
+        self._set_status(f"Template selecionado: {self.template_var.get()}")
 
     def on_profile_changed(self) -> None:
         key = self.profile_labels_reverse[self.profile_var.get()]
@@ -711,6 +730,9 @@ class MainWindow:
             on_select_output_dir=self.select_output_dir,
             profile_var=self.profile_var,
             profile_values=list(self.profile_map.values()),
+            template_var=self.template_var,
+            template_values=list(self.template_labels.values()),
+            on_template_changed=self.on_template_changed,
             custom_profile_label=self.profile_labels["custom"],
             on_profile_changed=self.on_profile_changed,
             monitor_var=self.monitor_var,
@@ -874,7 +896,14 @@ class MainWindow:
             if not self.controller.session:
                 raise RuntimeError("Nenhuma sessão disponível para salvar.")
 
-            dialog = ReportMetadataDialog(self.root, self._current_metadata(), self._confirm_report_save, self.COLORS)
+            dialog = ReportMetadataDialog(
+                self.root,
+                self._current_metadata(),
+                self._confirm_report_save,
+                self.COLORS,
+                self.report_template_catalog,
+                self.template_hint_path,
+            )
             self.root.wait_window(dialog)
             if not dialog.result:
                 self._set_status("Fluxo de relatório cancelado.")

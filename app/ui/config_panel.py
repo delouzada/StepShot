@@ -26,6 +26,7 @@ class ConfigPanel(tk.Toplevel):
             ("capture_screenshot", "Capturar screenshot", True),
             ("capture_keyboard", "Capturar teclado", True),
             ("capture_mouse", "Capturar mouse", True),
+            ("capture_mouse_only_in_browser", "Aceitar clique apenas no navegador", False),
             ("capture_active_window", "Capturar janela ativa", True),
             ("capture_page_url", "Capturar URL", True),
             ("capture_page_title", "Capturar título", True),

@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{page_title}}</title>
+  <style>
+{{base_css}}
+  </style>
+</head>
+<body>
+  {{hero_section_html}}
+
+  <main class="report">
+    <section class="panel section">
+      <div class="section-head">
+        <div>
+          <h2>Decisao rapida</h2>
+          <p class="section-copy">Bloco inicial para apoiar aprovacao funcional e leitura resumida.</p>
+        </div>
+        <span class="badge {{result_badge_class}}">{{result_label}}</span>
+      </div>
+      <div class="summary-grid">
+        {{summary_cards_html}}
+      </div>
+    </section>
+
+    <section class="panel section">
+      <div class="section-head">
+        <div>
+          <h2>{{template_timeline_title}}</h2>
+          <p class="section-copy">{{template_timeline_copy}}</p>
+        </div>
+      </div>
+      <div class="detail-block">
+        <dl class="kv-list">
+          <div class="kv-row"><dt>Inicio</dt><dd>{{started_label}}</dd></div>
+          <div class="kv-row"><dt>Fim</dt><dd>{{finished_label}}</dd></div>
+          <div class="kv-row"><dt>Duracao</dt><dd>{{duration_label}}</dd></div>
+          <div class="kv-row"><dt>Perfil</dt><dd>{{capture_profile_label}}</dd></div>
+        </dl>
+      </div>
+    </section>
+
+    {{timeline_section_html}}
+    {{details_section_html}}
+  </main>
+</body>
+</html>

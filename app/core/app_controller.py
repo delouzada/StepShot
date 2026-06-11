@@ -29,6 +29,11 @@ from app.storage.zip_service import ZipService
 
 
 class ApplicationController:
+    BROWSER_PROCESS_NAMES = {
+        "chrome": {"chrome.exe"},
+        "edge": {"msedge.exe"},
+    }
+
     def __init__(self) -> None:
         self.settings_service = SettingsService()
         self.state = RecorderState()
@@ -97,11 +102,24 @@ class ApplicationController:
         if event_type in {"manual_step", "mouse_click"} and self.state.can_capture():
             if event_type == "mouse_click" and not self.current_profile.get("capture_mouse", True):
                 return
+            if event_type == "mouse_click" and not self._should_capture_mouse_click():
+                return
             action = "Captura manual" if event_type == "manual_step" else "Clique do mouse"
             description = "Passo criado manualmente." if event_type == "manual_step" else f"Clique em ({event.get('x')}, {event.get('y')})."
             self.capture_step(action=action, description=description, click_x=event.get("x"), click_y=event.get("y"))
             if callback:
                 callback(f"Passo {len(self.state.steps)} capturado.")
+
+    def _should_capture_mouse_click(self) -> bool:
+        if not self.current_profile.get("capture_mouse_only_in_browser", False):
+            return True
+        expected_browser = str(self.current_profile.get("browser_cdp_name", "")).strip().lower()
+        allowed_processes = self.BROWSER_PROCESS_NAMES.get(expected_browser)
+        if not allowed_processes:
+            return True
+        _, process_name = self.active_window_service.get_active_window_info()
+        normalized_process = (process_name or "").strip().lower()
+        return normalized_process in allowed_processes
 
     def update_profile(self, key: str, overrides: dict[str, Any] | None = None) -> dict[str, Any]:
         profile = self.settings_service.get_profile(key)
